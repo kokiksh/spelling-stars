@@ -107,6 +107,17 @@
     });
   }
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  // iPad lets the speaker doze between clips and clips the start of the next one when it wakes,
+  // so a short word ("lunch") could vanish. While practising, hum an inaudible tone to keep it awake.
+  let keepAlive = null;
+  function wakeOn() {
+    if (!getCtx() || keepAlive) return;
+    const len = ctx.sampleRate, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() - 0.5) * 2e-5; // far below hearing
+    keepAlive = ctx.createBufferSource(); keepAlive.buffer = b; keepAlive.loop = true;
+    keepAlive.connect(ctx.destination); keepAlive.start(0);
+  }
+  function wakeOff() { if (keepAlive) { try { keepAlive.stop(); } catch (e) {} keepAlive = null; } }
   // iPad/iPhone: sound is only allowed if it first starts inside a tap.
   // On every touch (cheap), make sure the audio engine is running; the first time also play a silent blip.
   let unlocked = false;
@@ -195,6 +206,7 @@
     if (!items.length) { show('home'); renderHome(); return false; }
     G = { items, src, i: 0, results: [] };
     show('play');
+    wakeOn();
     nextWord(true);
     return true;
   }
@@ -307,6 +319,7 @@
 
   // ---------- finish / stamps ----------
   function finish() {
+    wakeOff();
     const good = G.results.filter(Boolean).length, n = G.items.length;
     const perfect = good === n;
     const earned = [STAMPS[Math.random() * STAMPS.length | 0]];
@@ -388,7 +401,7 @@
   $('#btn-say').onclick = () => G && say(G.items[G.i]);
   $('#btn-word').onclick = () => G && say(G.items[G.i], 'word');
   $('#btn-sent').onclick = () => G && say(G.items[G.i], 'sent');
-  $('#btn-quit').onclick = () => { playToken++; stopAudio(); show('home'); renderHome(); };
+  $('#btn-quit').onclick = () => { playToken++; stopAudio(); wakeOff(); show('home'); renderHome(); };
   $('#btn-home').onclick = () => { show('home'); renderHome(G.fresh); };
   $('#btn-again').onclick = () => {
     const src = G.src;

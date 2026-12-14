@@ -1,4 +1,4 @@
-const CACHE = 'spelling-stars-v4';
+const CACHE = 'spelling-stars-v5';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './data.js',
   './manifest.webmanifest', './icon.svg', './icon-512.png', './apple-touch-icon.png'];
 const NETWORK_FIRST = p => /\.(html|js|css)$/.test(p) || p.endsWith('/');
