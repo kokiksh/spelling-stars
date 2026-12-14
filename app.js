@@ -46,17 +46,41 @@
   }
 
   // ---------- audio ----------
-  const audio = new Audio();
+  // Web Audio: decode the mp3 ourselves and play the buffer.
+  // (iPad's <audio> element + service worker could start a clip, stop and restart it,
+  //  and an <audio> error could also fire the backup voice on top: "Bir… Birds can fly".)
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = AC ? new AC() : null;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // play even in silent mode
+  const buffers = new Map();
+  let current = null; // the clip playing now
   let playToken = 0;
+  function load(src) {
+    if (!buffers.has(src)) {
+      buffers.set(src, fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(ab => new Promise((ok, ng) => ctx.decodeAudioData(ab, ok, ng)))
+        .catch(e => { buffers.delete(src); throw e; }));
+    }
+    return buffers.get(src);
+  }
+  function stopAudio() {
+    if (current) { try { current.onended = null; current.stop(); } catch (e) {} current = null; }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+  }
   function playFile(src, fallback) {
-    return new Promise(res => {
-      audio.onended = audio.onerror = null;
-      audio.src = src;
-      audio.onended = () => res();
-      setTimeout(res, 8000); // never hang the game on audio
-      audio.onerror = () => speak(fallback).then(res);
-      audio.play().catch(e => { if (e && e.name === 'AbortError') return; speak(fallback).then(res); });
-    });
+    stopAudio();
+    if (!ctx) return speak(fallback);
+    const t = playToken;
+    return load(src).then(buf => new Promise(res => {
+      if (t !== playToken) return res();
+      if (ctx.state !== 'running') ctx.resume();
+      const node = ctx.createBufferSource();
+      node.buffer = buf;
+      node.connect(ctx.destination);
+      node.onended = () => { if (current === node) current = null; res(); };
+      current = node;
+      node.start(0);
+    }), () => (t === playToken ? speak(fallback) : null));
   }
   function speak(text) {
     return new Promise(res => {
@@ -69,12 +93,15 @@
   }
   const wait = ms => new Promise(r => setTimeout(r, ms));
   // iPad/iPhone: sound is only allowed if it first starts inside a tap.
-  // On the first touch, play a short silence on our audio element and an empty utterance.
+  // On every touch (cheap), make sure the audio engine is running; the first time also play a silent blip.
   let unlocked = false;
   function unlock() {
+    if (ctx && ctx.state !== 'running') ctx.resume();
     if (unlocked) return;
     unlocked = true;
-    try { audio.src = 'silence.mp3'; const p = audio.play(); if (p) p.catch(e => { if (e && e.name === 'NotAllowedError') unlocked = false; }); } catch (e) { unlocked = false; }
+    try {
+      if (ctx) { const b = ctx.createBuffer(1, 1, 22050), n = ctx.createBufferSource(); n.buffer = b; n.connect(ctx.destination); n.start(0); }
+    } catch (e) {}
     try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
   }
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, true));
@@ -160,6 +187,8 @@
     $('#look').classList.add('hidden');
     $('#msg').textContent = ''; $('#msg').className = 'msg';
     renderDots(); renderBoxes();
+    // fetch this word and the next one ahead so playback starts instantly
+    [it, G.items[G.i + 1]].forEach(x => x && ctx && [`audio/w_${x.id}.mp3`, `audio/s_${x.id}.mp3`].forEach(u => load(u).catch(() => {})));
     if (fromTap) say(it); // start right inside the tap (iPad rule)
     else setTimeout(() => say(it), 250);
   }
@@ -340,7 +369,7 @@
   $('#btn-say').onclick = () => G && say(G.items[G.i]);
   $('#btn-word').onclick = () => G && say(G.items[G.i], 'word');
   $('#btn-sent').onclick = () => G && say(G.items[G.i], 'sent');
-  $('#btn-quit').onclick = () => { playToken++; audio.pause(); show('home'); renderHome(); };
+  $('#btn-quit').onclick = () => { playToken++; stopAudio(); show('home'); renderHome(); };
   $('#btn-home').onclick = () => { show('home'); renderHome(G.fresh); };
   $('#btn-again').onclick = () => {
     const src = G.src;

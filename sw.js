@@ -1,6 +1,6 @@
-const CACHE = 'spelling-stars-v2';
+const CACHE = 'spelling-stars-v3';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './data.js',
-  './manifest.webmanifest', './icon.svg', './icon-512.png', './apple-touch-icon.png', './silence.mp3'];
+  './manifest.webmanifest', './icon.svg', './icon-512.png', './apple-touch-icon.png'];
 const NETWORK_FIRST = p => /\.(html|js|css)$/.test(p) || p.endsWith('/');
 
 self.addEventListener('install', e => {
@@ -13,6 +13,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
+  if (e.request.headers.has('range')) return; // let the browser handle partial media requests itself
   if (NETWORK_FIRST(url.pathname)) {
     e.respondWith(fetch(e.request).then(res => {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res;
