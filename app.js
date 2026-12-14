@@ -412,7 +412,44 @@
   $('#btn-album').onclick = () => { renderAlbum(); show('album'); };
   $('#btn-album-back').onclick = () => show('home');
 
+  // ---------- download every sound once, so the app never waits on the network (China -> GitHub is slow) ----------
+  const AUDIO_CACHE = 'spelling-audio-v1'; // keep in step with sw.js
+  async function downloadAll() {
+    if (!('caches' in window)) return;
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    caches.keys().then(ks => ks.filter(k => k.startsWith('spelling-audio-') && k !== AUDIO_CACHE).forEach(k => caches.delete(k)));
+    const cache = await caches.open(AUDIO_CACHE);
+    const want = [...new Set(ITEMS.map(it => it.id))].flatMap(id => [`audio/w_${id}.mp3`, `audio/s_${id}.mp3`]);
+    const have = new Set((await cache.keys()).map(r => new URL(r.url).pathname.split('/audio/')[1]));
+    const todo = want.filter(u => !have.has(u.slice(6)));
+    const total = want.length; let done = total - todo.length, failed = 0;
+    const box = $('#dl'), txt = $('#dl-text'), bar = $('#dl-bar');
+    const paint = () => {
+      bar.style.width = Math.round(done / total * 100) + '%';
+      if (done >= total) { box.classList.add('done'); txt.textContent = '✅ All sounds saved on this iPad'; }
+      else txt.textContent = `🎧 Saving sounds… ${done} / ${total}`;
+    };
+    if (!todo.length) return; // all saved: stay quiet
+    box.classList.remove('hidden'); paint();
+    const worker = async () => {
+      while (todo.length) {
+        const u = todo.shift();
+        try {
+          const res = await fetch(u, { cache: 'no-store' });
+          if (!res.ok) throw new Error(res.status);
+          await cache.put(u, res);
+          done++;
+        } catch (e) { failed++; }
+        paint();
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    if (failed) txt.textContent = `🎧 Saved ${done} / ${total} — the rest next time`;
+    else setTimeout(() => box.classList.add('hidden'), 4000);
+  }
+
   buildKbd();
   renderHome();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  setTimeout(() => downloadAll().catch(() => {}), 1500); // let the home screen and today's words go first
 })();

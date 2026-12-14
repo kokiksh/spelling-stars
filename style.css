@@ -129,3 +129,9 @@ h2 { font-size: 22px; margin: 0; font-weight: 800; }
 .confetti i { position: absolute; top: -40px; font-size: 32px; font-style: normal; animation: fall 2.2s ease-in forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
 .result-wrap .bigbtns { width: 100%; max-width: 440px; }
+
+/* sound download progress */
+.dl { margin: 6px auto 0; max-width: 440px; font-size: 15px; font-weight: 700; color: var(--purple); text-align: center; }
+.dl-bar { height: 8px; background: var(--purple-soft); border-radius: 99px; margin-top: 4px; overflow: hidden; }
+.dl-bar i { display: block; height: 100%; width: 0; background: var(--purple); border-radius: 99px; transition: width .3s; }
+.dl.done .dl-bar { display: none; }
