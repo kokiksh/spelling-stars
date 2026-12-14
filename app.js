@@ -50,37 +50,52 @@
   // (iPad's <audio> element + service worker could start a clip, stop and restart it,
   //  and an <audio> error could also fire the backup voice on top: "Bir… Birds can fly".)
   const AC = window.AudioContext || window.webkitAudioContext;
-  const ctx = AC ? new AC() : null;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // play even in silent mode
-  const buffers = new Map();
+  // iPad: an audio engine made before the first tap can stay mute for its first clip,
+  // so the engine is only made inside the first tap (see unlock below).
+  let ctx = null;
+  function getCtx() { if (!ctx && AC) ctx = new AC(); return ctx; }
+  const raw = new Map();     // src -> Promise<ArrayBuffer>  (download only, no engine needed)
+  const buffers = new Map(); // src -> Promise<AudioBuffer>
   let current = null; // the clip playing now
   let playToken = 0;
+  function fetchRaw(src, retry = 1) {
+    if (!raw.has(src)) {
+      raw.set(src, fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .catch(e => { raw.delete(src); if (retry > 0) return fetchRaw(src, retry - 1); throw e; }));
+    }
+    return raw.get(src);
+  }
   function load(src) {
     if (!buffers.has(src)) {
-      buffers.set(src, fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-        .then(ab => new Promise((ok, ng) => ctx.decodeAudioData(ab, ok, ng)))
+      buffers.set(src, fetchRaw(src)
+        .then(ab => new Promise((ok, ng) => getCtx().decodeAudioData(ab.slice(0), ok, ng)))
         .catch(e => { buffers.delete(src); throw e; }));
     }
     return buffers.get(src);
   }
+  function prefetch(items) { items.forEach(x => x && [`audio/w_${x.id}.mp3`, `audio/s_${x.id}.mp3`].forEach(u => fetchRaw(u).catch(() => {}))); }
   function stopAudio() {
     if (current) { try { current.onended = null; current.stop(); } catch (e) {} current = null; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
   }
+  function running() {
+    if (ctx.state === 'running') return Promise.resolve();
+    return Promise.race([ctx.resume().catch(() => {}), wait(400)]);
+  }
   function playFile(src, fallback) {
     stopAudio();
-    if (!ctx) return speak(fallback);
+    if (!getCtx()) return speak(fallback);
     const t = playToken;
-    return load(src).then(buf => new Promise(res => {
+    return load(src).then(buf => running().then(() => new Promise(res => {
       if (t !== playToken) return res();
-      if (ctx.state !== 'running') ctx.resume();
       const node = ctx.createBufferSource();
       node.buffer = buf;
       node.connect(ctx.destination);
       node.onended = () => { if (current === node) current = null; res(); };
       current = node;
       node.start(0);
-    }), () => (t === playToken ? speak(fallback) : null));
+    })), () => (t === playToken ? speak(fallback) : null));
   }
   function speak(text) {
     return new Promise(res => {
@@ -96,6 +111,7 @@
   // On every touch (cheap), make sure the audio engine is running; the first time also play a silent blip.
   let unlocked = false;
   function unlock() {
+    getCtx();
     if (ctx && ctx.state !== 'running') ctx.resume();
     if (unlocked) return;
     unlocked = true;
@@ -112,7 +128,7 @@
     const s = () => playFile(`audio/s_${it.id}.mp3`, it.ex);
     if (mode === 'word') await w();
     else if (mode === 'sent') await s();
-    else { await w(); if (t !== playToken) return; await wait(500); if (t !== playToken) return; await s(); if (t !== playToken) return; await wait(500); if (t !== playToken) return; await w(); }
+    else { await w(); if (t !== playToken) return; await wait(150); if (t !== playToken) return; await s(); if (t !== playToken) return; await wait(500); if (t !== playToken) return; await w(); }
     if (t === playToken) $('#btn-say').classList.remove('playing');
   }
 
@@ -149,7 +165,9 @@
       el.appendChild(d);
     }
   }
+  let nextToday = null;
   function renderHome(fresh = -1) {
+    nextToday = todaySet(); prefetch(nextToday); // download today's sounds now, so the first word plays the moment it is tapped
     renderStampGrid($('#stamp-grid'), S.card, 10, fresh);
     $('#album-n').textContent = S.album.length;
     const mk = mistakes().filter(usable);
@@ -189,6 +207,7 @@
     renderDots(); renderBoxes();
     // fetch this word and the next one ahead so playback starts instantly
     [it, G.items[G.i + 1]].forEach(x => x && ctx && [`audio/w_${x.id}.mp3`, `audio/s_${x.id}.mp3`].forEach(u => load(u).catch(() => {})));
+    prefetch(G.items);
     if (fromTap) say(it); // start right inside the tap (iPad rule)
     else setTimeout(() => say(it), 250);
   }
@@ -363,7 +382,7 @@
   });
 
   // ---------- wiring ----------
-  $('#btn-today').onclick = () => start(todaySet(), { today: true });
+  $('#btn-today').onclick = () => { const set = nextToday || todaySet(); nextToday = null; start(set, { today: true }); };
   $('#btn-mistakes').onclick = () => start(shuffle(mistakes().filter(usable)).slice(0, SESSION), { mistakes: true });
   $('#opt-ext').onchange = e => { S.ext = e.target.checked; save(); renderHome(); };
   $('#btn-say').onclick = () => G && say(G.items[G.i]);
