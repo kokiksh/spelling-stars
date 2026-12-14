@@ -1,0 +1,13 @@
+{
+  "name": "Spelling Stars",
+  "short_name": "Spelling",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff4f8",
+  "theme_color": "#fff4f8",
+  "icons": [
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

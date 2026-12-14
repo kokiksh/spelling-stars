@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Spelling Stars">
+<meta name="theme-color" content="#fff4f8">
+<title>Spelling Stars</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen active">
+  <header class="top">
+    <h1>Spelling Stars <span class="spark">✨</span></h1>
+  </header>
+
+  <div class="card stampcard">
+    <div class="sc-head">
+      <span>My stamp card</span>
+      <button class="link" id="btn-album">Album 📒 <b id="album-n">0</b></button>
+    </div>
+    <div id="stamp-grid" class="stamp-grid"></div>
+  </div>
+
+  <div class="bigbtns">
+    <button class="big primary" id="btn-today">▶ Today’s 8 words</button>
+    <button class="big soft" id="btn-mistakes">🔁 Try my tricky ones <b id="mistake-n">0</b></button>
+  </div>
+
+  <div class="row-between">
+    <h2>Weeks</h2>
+    <label class="toggle"><input type="checkbox" id="opt-ext"> <span>⭐ Extension words</span></label>
+  </div>
+  <div id="week-list" class="week-list"></div>
+</section>
+
+<!-- PLAY -->
+<section id="play" class="screen">
+  <div class="play-top">
+    <button class="icon" id="btn-quit" aria-label="Back">✕</button>
+    <div id="dots" class="dots"></div>
+    <div class="spacer"></div>
+  </div>
+
+  <div class="stage">
+    <div class="listen">
+      <button class="speaker" id="btn-say" aria-label="Listen">🔊</button>
+      <div class="listen-sub">
+        <button class="pill" id="btn-word">Word</button>
+        <button class="pill" id="btn-sent">Sentence</button>
+      </div>
+    </div>
+    <div id="cue" class="cue"></div>
+    <div id="look" class="look hidden"></div>
+    <div id="boxes" class="boxes"></div>
+    <div id="msg" class="msg"></div>
+  </div>
+
+  <div id="kbd" class="kbd"></div>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="screen">
+  <div class="result-wrap">
+    <div id="res-title" class="res-title"></div>
+    <div id="res-stamps" class="res-stamps"></div>
+    <div id="res-score" class="res-score"></div>
+    <div id="res-list" class="res-list"></div>
+    <div class="bigbtns">
+      <button class="big primary" id="btn-again">Play again</button>
+      <button class="big soft" id="btn-home">Home</button>
+    </div>
+  </div>
+</section>
+
+<!-- ALBUM -->
+<section id="album" class="screen">
+  <div class="play-top">
+    <button class="icon" id="btn-album-back" aria-label="Back">←</button>
+    <h2>My stamp album</h2>
+    <div class="spacer"></div>
+  </div>
+  <div id="album-list" class="album-list"></div>
+</section>
+
+<div id="confetti" class="confetti"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
