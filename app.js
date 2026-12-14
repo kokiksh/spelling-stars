@@ -55,7 +55,7 @@
       audio.onended = () => res();
       setTimeout(res, 8000); // never hang the game on audio
       audio.onerror = () => speak(fallback).then(res);
-      audio.play().catch(() => speak(fallback).then(res));
+      audio.play().catch(e => { if (e && e.name === 'AbortError') return; speak(fallback).then(res); });
     });
   }
   function speak(text) {
@@ -68,6 +68,16 @@
     });
   }
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  // iPad/iPhone: sound is only allowed if it first starts inside a tap.
+  // On the first touch, play a short silence on our audio element and an empty utterance.
+  let unlocked = false;
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    try { audio.src = 'silence.mp3'; const p = audio.play(); if (p) p.catch(e => { if (e && e.name === 'NotAllowedError') unlocked = false; }); } catch (e) { unlocked = false; }
+    try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
+  }
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, true));
   async function say(it, mode = 'full') {
     const t = ++playToken;
     $('#btn-say').classList.add('playing');
@@ -140,17 +150,18 @@
     if (!items.length) { show('home'); renderHome(); return false; }
     G = { items, src, i: 0, results: [] };
     show('play');
-    nextWord();
+    nextWord(true);
     return true;
   }
-  function nextWord() {
+  function nextWord(fromTap) {
     const it = G.items[G.i];
     G.typed = []; G.tries = 0; G.hint = null; G.locked = false;
     $('#cue').textContent = it.cue ? `= ${it.cue}` : '';
     $('#look').classList.add('hidden');
     $('#msg').textContent = ''; $('#msg').className = 'msg';
     renderDots(); renderBoxes();
-    setTimeout(() => say(it), 250);
+    if (fromTap) say(it); // start right inside the tap (iPad rule)
+    else setTimeout(() => say(it), 250);
   }
   function renderDots() {
     const el = $('#dots'); el.innerHTML = '';

@@ -1,6 +1,6 @@
-const CACHE = 'spelling-stars-v1';
+const CACHE = 'spelling-stars-v2';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './data.js',
-  './manifest.webmanifest', './icon.svg', './icon-512.png', './apple-touch-icon.png'];
+  './manifest.webmanifest', './icon.svg', './icon-512.png', './apple-touch-icon.png', './silence.mp3'];
 const NETWORK_FIRST = p => /\.(html|js|css)$/.test(p) || p.endsWith('/');
 
 self.addEventListener('install', e => {
