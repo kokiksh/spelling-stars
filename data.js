@@ -1793,6 +1793,208 @@ const DATA = {
      ]
     }
    ]
+  },
+  {
+   "week": 15,
+   "title": "Spelling choices for /ī/, /ō/ and adverbs",
+   "groups": [
+    {
+     "name": "Spelling choices for /ī/, /ō/",
+     "type": "core",
+     "pats": [
+      "igh",
+      "i_e",
+      "-y",
+      "y",
+      "oa",
+      "ow",
+      "o_e"
+     ],
+     "items": [
+      {
+       "w": "sky",
+       "id": "sky",
+       "ex": "The sky is blue today."
+      },
+      {
+       "w": "light",
+       "id": "light",
+       "ex": "Turn on the light, please."
+      },
+      {
+       "w": "time",
+       "id": "time",
+       "ex": "It is time for bed."
+      },
+      {
+       "w": "grow",
+       "id": "grow",
+       "ex": "Plants need water to grow."
+      },
+      {
+       "w": "slow",
+       "id": "slow",
+       "ex": "The snail is very slow."
+      },
+      {
+       "w": "road",
+       "id": "road",
+       "ex": "Look both ways before you cross the road."
+      },
+      {
+       "w": "rode",
+       "id": "rode",
+       "ex": "I rode my bike to the park."
+      },
+      {
+       "w": "coast",
+       "id": "coast",
+       "ex": "We drove along the coast."
+      },
+      {
+       "w": "home",
+       "id": "home",
+       "ex": "Let's go home."
+      },
+      {
+       "w": "broke",
+       "id": "broke",
+       "ex": "The glass fell and broke."
+      }
+     ]
+    },
+    {
+     "name": "Extension",
+     "type": "extension",
+     "pats": [
+      "igh",
+      "i_e",
+      "-y",
+      "y",
+      "oa",
+      "ow",
+      "o_e"
+     ],
+     "items": [
+      {
+       "w": "identify",
+       "id": "identify",
+       "ex": "Can you identify this bird?"
+      },
+      {
+       "w": "sunshine",
+       "id": "sunshine",
+       "ex": "We played outside in the sunshine."
+      },
+      {
+       "w": "invite",
+       "id": "invite",
+       "ex": "I will invite my friends to my party."
+      },
+      {
+       "w": "following",
+       "id": "following",
+       "ex": "The duckling is following its mum."
+      },
+      {
+       "w": "approach",
+       "id": "approach",
+       "ex": "The dog will approach slowly."
+      },
+      {
+       "w": "explode",
+       "id": "explode",
+       "ex": "The fireworks explode in the sky."
+      }
+     ]
+    },
+    {
+     "name": "Tricky words",
+     "type": "tricky",
+     "pats": [],
+     "items": [
+      {
+       "w": "something",
+       "id": "something",
+       "ex": "I have something for you."
+      },
+      {
+       "w": "ask",
+       "id": "ask",
+       "ex": "You can ask the teacher for help."
+      },
+      {
+       "w": "what",
+       "id": "what",
+       "ex": "What is your name?"
+      }
+     ]
+    },
+    {
+     "name": "Adverbs",
+     "type": "core",
+     "pats": [
+      "-ly"
+     ],
+     "items": [
+      {
+       "w": "happily",
+       "id": "happily",
+       "ex": "The puppy wagged its tail happily."
+      },
+      {
+       "w": "carefully",
+       "id": "carefully",
+       "ex": "Carry the eggs carefully."
+      },
+      {
+       "w": "patiently",
+       "id": "patiently",
+       "ex": "We waited patiently for the bus."
+      },
+      {
+       "w": "safely",
+       "id": "safely",
+       "ex": "The plane landed safely."
+      },
+      {
+       "w": "softly",
+       "id": "softly",
+       "ex": "Speak softly in the library."
+      },
+      {
+       "w": "quickly",
+       "id": "quickly",
+       "ex": "Run quickly to the gate."
+      },
+      {
+       "w": "bravely",
+       "id": "bravely",
+       "ex": "The knight fought bravely."
+      },
+      {
+       "w": "silently",
+       "id": "silently",
+       "ex": "The cat crept silently."
+      },
+      {
+       "w": "neatly",
+       "id": "neatly",
+       "ex": "Write your name neatly."
+      },
+      {
+       "w": "slowly",
+       "id": "slowly",
+       "ex": "The turtle walks slowly."
+      },
+      {
+       "w": "loudly",
+       "id": "loudly",
+       "ex": "The baby cried loudly."
+      }
+     ]
+    }
+   ]
   }
  ]
 };

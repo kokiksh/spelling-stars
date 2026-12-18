@@ -1,4 +1,4 @@
-const CACHE = 'spelling-stars-v6';
+const CACHE = 'spelling-stars-v7';
 // sounds live in their own cache so an app update doesn't throw them away (bump only when audio is regenerated; keep in step with app.js)
 const AUDIO = 'spelling-audio-v1';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './data.js',
